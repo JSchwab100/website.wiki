@@ -64,22 +64,6 @@ This page provides a comprehensive policy evaluation and decision log for the `g
 
 ---
 
-## 🧠 Summary of Policy Recommendations
-
-- **Naming conventions**, **label schema**, and **project bindings** should be strictly enforced.
-- All **mobile and web access settings** must be tightly controlled via **whitelisting**.
-- **Testing settings** do not require policy controls but should not be deployed in production.
-- **WAF and domain configurations** are key areas for **security posture enforcement**.
-
----
-
-## 📁 Resource Links
-
-- [Terraform Registry: `google_recaptcha_enterprise_key`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/recaptcha_enterprise_key)
-- [reCAPTCHA Enterprise Documentation](https://cloud.google.com/recaptcha-enterprise/docs/overview)
-
----
-
 ## 🛠️ Policy
 
 ```rego
