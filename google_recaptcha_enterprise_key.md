@@ -1,4 +1,4 @@
-md_content = textwrap.dedent("""
+
 # 🛡️ Policy Deployment Engine: `google_recaptcha_enterprise_key`
 
 This page provides a comprehensive policy evaluation and decision log for the `google_recaptcha_enterprise_key` resource in GCP. It includes detailed argument references and policy applicability for each supported attribute.
@@ -77,10 +77,77 @@ This page provides a comprehensive policy evaluation and decision log for the `g
 
 - [Terraform Registry: `google_recaptcha_enterprise_key`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/recaptcha_enterprise_key)
 - [reCAPTCHA Enterprise Documentation](https://cloud.google.com/recaptcha-enterprise/docs/overview)
-""")
 
-file_path = "/mnt/data/google_recaptcha_enterprise_key_policy.md"
-with open(file_path, "w", encoding="utf-8") as f:
-    f.write(md_content)
+---
 
-file_path
+## 🛠️ Policy
+
+```rego
+package policy.gcp.recaptcha_key
+
+default allow = false
+
+###########
+# Globals #
+###########
+
+valid_integration_types = {"SCORE", "CHECKBOX"}
+valid_waf_services       = {"CA", "FASTLY"}
+required_label_keys      = {"owner", "cost_center"}
+
+###############
+# Entry Point #
+###############
+
+allow {
+    naming_convention_ok
+    android_ok
+    ios_ok
+    web_ok
+    waf_ok
+    labels_ok
+    project_ok
+}
+
+#############
+# Rulesets  #
+#############
+
+naming_convention_ok {
+    input.display_name != ""
+    startswith(input.display_name, "recaptcha-")
+}
+
+android_ok {
+    # Do not allow blanket permission
+    not input.android_settings.allow_all_package_names
+    # Require at least one approved package
+    count(input.android_settings.allowed_package_names) > 0
+}
+
+ios_ok {
+    not input.ios_settings.allow_all_bundle_ids
+    count(input.ios_settings.allowed_bundle_ids) > 0
+}
+
+web_ok {
+    not input.web_settings.allow_all_domains
+    count(input.web_settings.allowed_domains) > 0
+    input.web_settings.integration_type == valid_integration_types[_]
+}
+
+waf_ok {
+    input.waf_settings.waf_service == valid_waf_services[_]
+    input.waf_settings.waf_feature != ""
+}
+
+labels_ok {
+    required := {k | required_label_keys[k]}
+    actual   := {k | k := input.labels[_]}
+    required ⊆ actual
+}
+
+project_ok {
+    startswith(input.project, "project-")
+}
+```
