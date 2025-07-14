@@ -3,6 +3,8 @@
 
 This page provides a comprehensive policy evaluation and decision log for the `google_recaptcha_enterprise_key` resource in GCP. It includes detailed argument references and policy applicability for each supported attribute.
 
+Reference: https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/recaptcha_enterprise_key#argument-reference
+
 ---
 
 ## 📌 Argument Reference and Policy Conditions
@@ -21,8 +23,6 @@ This page provides a comprehensive policy evaluation and decision log for the `g
 | `web_settings` | ❌ | Settings for website usage. | ✅ | Restrict allowed domains, enforce integration type. |
 
 ---
-
-## 🔍 Nested Blocks & Policy Considerations
 
 ### `android_settings` Block
 
