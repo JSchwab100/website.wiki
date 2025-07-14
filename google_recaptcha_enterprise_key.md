@@ -135,3 +135,79 @@ project_ok {
     startswith(input.project, "project-")
 }
 ```
+---
+
+## 3. ✅ Compliant Terraform Example
+
+```hcl
+resource "google_recaptcha_enterprise_key" "compliant" {
+  display_name = "recaptcha-myapp-prod"
+
+  android_settings {
+    allow_all_package_names = false
+    allowed_package_names   = ["com.mycompany.myapp"]
+  }
+
+  ios_settings {
+    allow_all_bundle_ids = false
+    allowed_bundle_ids   = ["com.mycompany.myiosapp"]
+  }
+
+  web_settings {
+    allow_all_domains              = false
+    allowed_domains                = ["example.com"]
+    integration_type               = "SCORE"
+    challenge_security_preference  = "BALANCE"
+  }
+
+  waf_settings {
+    waf_feature = "CHALLENGE_PAGE"
+    waf_service = "CA"
+  }
+
+  labels = {
+    owner        = "security-team"
+    cost_center  = "1234"
+  }
+
+  project = "project-secure-app"
+}
+```
+
+---
+
+## 4. ❌ Non-Compliant Terraform Example
+
+```hcl
+resource "google_recaptcha_enterprise_key" "non_compliant" {
+  display_name = "mykey"
+
+  android_settings {
+    allow_all_package_names = true
+    allowed_package_names   = []
+  }
+
+  ios_settings {
+    allow_all_bundle_ids = true
+    allowed_bundle_ids   = []
+  }
+
+  web_settings {
+    allow_all_domains              = true
+    allowed_domains                = []
+    integration_type               = "INVISIBLE"
+    challenge_security_preference  = "USABILITY"
+  }
+
+  waf_settings {
+    waf_feature = ""
+    waf_service = "UNSUPPORTED"
+  }
+
+  labels = {
+    team = "devops"
+  }
+
+  project = "misc-project"
+}
+```
