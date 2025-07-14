@@ -7,7 +7,7 @@ Reference: https://registry.terraform.io/providers/hashicorp/google/latest/docs/
 
 ---
 
-## 📌 Argument Reference and Policy Conditions
+## 1. Argument Reference and Policy Conditions
 
 > For each argument, we log whether a **policy condition** is required. If not, we provide reasoning.
 
@@ -64,7 +64,7 @@ Reference: https://registry.terraform.io/providers/hashicorp/google/latest/docs/
 
 ---
 
-## 🛠️ Policy
+## 2. Policy
 
 ```rego
 package policy.gcp.recaptcha_key
