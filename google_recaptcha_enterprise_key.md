@@ -137,7 +137,7 @@ project_ok {
 ```
 ---
 
-## 3. ✅ Compliant Terraform Example
+## 3. Compliant Terraform Example
 
 ```hcl
 resource "google_recaptcha_enterprise_key" "compliant" {
@@ -176,7 +176,7 @@ resource "google_recaptcha_enterprise_key" "compliant" {
 
 ---
 
-## 4. ❌ Non-Compliant Terraform Example
+## 4. Non-Compliant Terraform Example
 
 ```hcl
 resource "google_recaptcha_enterprise_key" "non_compliant" {
