@@ -1,13 +1,11 @@
 
-## 🛡️ Policy Deployment Engine: `google_recaptcha_enterprise_key`
+# 🛡️ Policy Deployment Engine: `google_recaptcha_enterprise_key`
 
 This page provides a comprehensive policy evaluation and decision log for the `google_recaptcha_enterprise_key` resource in GCP. It includes detailed argument references and policy applicability for each supported attribute.
 
-Reference: https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/recaptcha_enterprise_key#argument-reference
-
 ---
 
-## 1. Argument Reference and Policy Conditions
+## 📌 Argument Reference and Policy Conditions
 
 > For each argument, we log whether a **policy condition** is required. If not, we provide reasoning.
 
@@ -23,6 +21,8 @@ Reference: https://registry.terraform.io/providers/hashicorp/google/latest/docs/
 | `web_settings` | ❌ | Settings for website usage. | ✅ | Restrict allowed domains, enforce integration type. |
 
 ---
+
+## 🔍 Nested Blocks & Policy Considerations
 
 ### `android_settings` Block
 
@@ -64,7 +64,23 @@ Reference: https://registry.terraform.io/providers/hashicorp/google/latest/docs/
 
 ---
 
-## 2. Policy
+## 🧠 Summary of Policy Recommendations
+
+- **Naming conventions**, **label schema**, and **project bindings** should be strictly enforced.
+- All **mobile and web access settings** must be tightly controlled via **whitelisting**.
+- **Testing settings** do not require policy controls but should not be deployed in production.
+- **WAF and domain configurations** are key areas for **security posture enforcement**.
+
+---
+
+## 📁 Resource Links
+
+- [Terraform Registry: `google_recaptcha_enterprise_key`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/recaptcha_enterprise_key)
+- [reCAPTCHA Enterprise Documentation](https://cloud.google.com/recaptcha-enterprise/docs/overview)
+
+---
+
+## 🛠️ Policy
 
 ```rego
 package policy.gcp.recaptcha_key
@@ -133,5 +149,82 @@ labels_ok {
 
 project_ok {
     startswith(input.project, "project-")
+}
+```
+
+---
+
+## 3. ✅ Compliant Terraform Example
+
+```hcl
+resource "google_recaptcha_enterprise_key" "compliant" {
+  display_name = "recaptcha-myapp-prod"
+
+  android_settings {
+    allow_all_package_names = false
+    allowed_package_names   = ["com.mycompany.myapp"]
+  }
+
+  ios_settings {
+    allow_all_bundle_ids = false
+    allowed_bundle_ids   = ["com.mycompany.myiosapp"]
+  }
+
+  web_settings {
+    allow_all_domains              = false
+    allowed_domains                = ["example.com"]
+    integration_type               = "SCORE"
+    challenge_security_preference  = "BALANCE"
+  }
+
+  waf_settings {
+    waf_feature = "CHALLENGE_PAGE"
+    waf_service = "CA"
+  }
+
+  labels = {
+    owner        = "security-team"
+    cost_center  = "1234"
+  }
+
+  project = "project-secure-app"
+}
+```
+
+---
+
+## 4. ❌ Non-Compliant Terraform Example
+
+```hcl
+resource "google_recaptcha_enterprise_key" "non_compliant" {
+  display_name = "mykey"
+
+  android_settings {
+    allow_all_package_names = true
+    allowed_package_names   = []
+  }
+
+  ios_settings {
+    allow_all_bundle_ids = true
+    allowed_bundle_ids   = []
+  }
+
+  web_settings {
+    allow_all_domains              = true
+    allowed_domains                = []
+    integration_type               = "INVISIBLE"
+    challenge_security_preference  = "USABILITY"
+  }
+
+  waf_settings {
+    waf_feature = ""
+    waf_service = "UNSUPPORTED"
+  }
+
+  labels = {
+    team = "devops"
+  }
+
+  project = "misc-project"
 }
 ```
